@@ -19,6 +19,7 @@ Shaders para **OBS Studio** inspirados en las intros clásicas de películas de 
 |---|---|
 | `canon.shader` | La secuencia completa del cañón: un punto blanco cruza la pantalla dejando sombras, se abre y deja ver la fuente dentro del cañón estriado, que se desliza al centro, escurre sangre, la boca se cierra y al final se abre a pantalla completa. |
 | `sangre.shader` | Solo la cortina de sangre: chorros que crecen cada uno a su ritmo con gota en la punta, orilla que ondula y gotas que caen. Sirve como transición sobre cualquier fuente; puede quedarse cubriendo o escurrir y salir por abajo. |
+| `sangre-transicion.shader` | La misma sangre como **transición** de escena: cubre la escena actual, cambia a la nueva mientras todo está cubierto y escurre por abajo. |
 | `titulos.shader` | Fondo de tinta líquida (negro, rojo y dorado) con la fuente convertida en silueta, resplandor en el contorno y caleidoscopio opcional. |
 
 ## Instalación
@@ -77,7 +78,7 @@ Aplícalo a la fuente que debe verse dentro del cañón (tu cámara o la escena 
 
 ### Fusión de la sangre
 
-Los dos shaders tienen los mismos métodos de fusión, con las fórmulas de Photoshop:
+Todos los shaders con sangre tienen los mismos métodos de fusión, con las fórmulas de Photoshop:
 
 | Modo | Cómo se ve |
 |---|---|
@@ -89,6 +90,16 @@ Los dos shaders tienen los mismos métodos de fusión, con las fórmulas de Phot
 | Luz fuerte | Como Normal en las sombras, pero las zonas claras quedan rojo vivo |
 | Color | Pinta de rojo conservando la luz de la fuente |
 | Trama (Screen) | Solo aclara: un brillo rojizo que se nota en lo oscuro y desaparece en lo claro. Con un color de sangre más claro se ve más |
+
+### Como transición de escena (`sangre-transicion.shader`)
+
+Es la misma sangre, pero como **transición**, no como filtro: se dispara sola al cambiar de escena. Baja sobre la escena actual hasta cubrirla, cambia a la escena nueva mientras todo está cubierto y escurre por abajo dejando ver la nueva.
+
+1. En el panel **Transiciones de escena** → **+** → **User-defined shader**.
+2. **Load shader text from file** y elige `sangre-transicion.shader`.
+3. Pon una duración de 2–4 s.
+
+Tiene los mismos parámetros que `sangre.shader`, menos Progreso, Duración y Escurrir al final (como transición siempre escurre). Agrega **Tiempo cubierta a la mitad**: qué parte de la transición se queda la pantalla cubierta antes de escurrir (10 % por defecto). Con una fusión distinta de Normal u Opacidad menor a 1 se nota el cambio de escena debajo de la sangre; ahí conviene subir ese tiempo, porque el cambio se funde dentro de él.
 
 ## Títulos con siluetas (`titulos.shader`)
 
@@ -142,13 +153,16 @@ English versions, with English labels and comments, are in the [`en/`](en) folde
 |---|---|
 | `en/gun-barrel.shader` | Full gun-barrel sequence: a white dot crosses the black screen leaving shadows, opens into the rifled barrel with your source inside, glides to the center, blood drips down, the aperture closes and finally opens to full screen. |
 | `en/blood.shader` | Blood curtain with irregular drips. Works as a transition over any source; it can stay covering or drain out the bottom. |
+| `en/blood-transition.shader` | The same blood as a scene **transition**: it covers the current scene, switches to the new one while everything is covered, and drains out the bottom. |
 | `en/silhouette-titles.shader` | Liquid-ink background (black, red and gold) with your source turned into a silhouette, edge glow and optional kaleidoscope. |
 
-The Spanish originals are `canon.shader`, `sangre.shader` and `titulos.shader` in the root; the code is the same.
+The Spanish originals are `canon.shader`, `sangre.shader`, `sangre-transicion.shader` and `titulos.shader` in the root; the code is the same.
 
-The blood in both shaders has Photoshop-style blend modes (*Blood blend mode*): normal, multiply, darken, color burn, overlay, soft light, hard light, color and screen.
+The blood in all of them has Photoshop-style blend modes (*Blood blend mode*): normal, multiply, darken, color burn, overlay, soft light, hard light, color and screen.
 
 Add the filter with **User-defined shader → Load shader text from file**. For the silhouette shader, the source needs transparency (background removal, chroma key or PNG), or enable *Silhouette by brightness* to key on brightness.
+
+`blood-transition.shader` is a transition, not a filter: add it under **Scene Transitions → + → User-defined shader**, load the file and set 2–4 s. *Covered time in the middle* sets how long the screen stays covered before it drains (10 % by default); raise it if you use a blend mode other than Normal or opacity below 1, since the scene switch shows through the blood and is faded within that time.
 
 To trigger the gun-barrel or blood sequence once with a hotkey, load `en/intro-control.lua` (**Tools → Scripts**), pick the filter and press *Play*, or bind *Play intro (obs-loving-spies)* under **Settings → Hotkeys**.
 
